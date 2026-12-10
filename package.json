@@ -1,0 +1,18 @@
+{
+  "name": "stubvault-wire",
+  "version": "1.0.0",
+  "description": "社区与街区观赛现场离线票根二进制归档编解码、重同步恢复与证据对账引擎",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "node ./node_modules/typescript/bin/tsc -p tsconfig.json",
+    "pretest": "node ./node_modules/typescript/bin/tsc -p tsconfig.test.json",
+    "test": "node --test .test-dist/tests/bitstream-adversarial.test.js .test-dist/tests/wire-resync-upgrade.test.js .test-dist/tests/ledger-reconcile.test.js .test-dist/tests/fuzz-regression.test.js",
+    "verify:fixture": "node dist/cli/main.js fixture-verify --fixture fixtures/community-evening-spool.json"
+  },
+  "devDependencies": {
+    "@types/node": "20.17.10",
+    "typescript": "5.7.2"
+  }
+}

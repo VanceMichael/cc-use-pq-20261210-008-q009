@@ -1,0 +1,117 @@
+{
+  "venueMeta": {
+    "venueEpoch": 2026,
+    "createdAtSec": 1765368000,
+    "description": "社区广场、商业街区与影院第二观赛现场离线服务台合成票根与损坏恢复演练样本（全部为本地虚构数据）"
+  },
+  "primaryV1Records": [
+    {
+      "boothId": "BOOTH-PLAZA-N1",
+      "recordSeq": 1,
+      "operation": "ISSUE_STUB",
+      "stubSerial": "STUB-WH-8801",
+      "eventTimestampSec": 1765368120,
+      "seatZone": "PLAZA-NORTH-A",
+      "noteText": "社区广场夜间半决赛第二现场领票"
+    },
+    {
+      "boothId": "BOOTH-PLAZA-N1",
+      "recordSeq": 2,
+      "operation": "REDEEM_PERK",
+      "stubSerial": "STUB-WH-8801",
+      "eventTimestampSec": 1765368950,
+      "perkCode": "PERK-DRINK-1200",
+      "discountCents": 1200
+    },
+    {
+      "boothId": "BOOTH-PLAZA-N1",
+      "recordSeq": 3,
+      "operation": "AMEND_NOTE",
+      "stubSerial": "STUB-WH-8801",
+      "eventTimestampSec": 1765369100,
+      "noteText": "联动茶饮档口已完成实体票根核销"
+    },
+    {
+      "boothId": "BOOTH-STREET-E2",
+      "recordSeq": 1,
+      "operation": "ISSUE_STUB",
+      "stubSerial": "STUB-WH-8802",
+      "eventTimestampSec": 1765368200,
+      "seatZone": "STREET-SCREEN-B"
+    },
+    {
+      "boothId": "BOOTH-STREET-E2",
+      "recordSeq": 2,
+      "operation": "REDEEM_PERK",
+      "stubSerial": "STUB-WH-8802",
+      "eventTimestampSec": 1765369320,
+      "perkCode": "PERK-SNACK-2000",
+      "discountCents": 2000
+    },
+    {
+      "boothId": "BOOTH-CINEMA-H3",
+      "recordSeq": 1,
+      "operation": "ISSUE_STUB",
+      "stubSerial": "STUB-WH-8803",
+      "eventTimestampSec": 1765368400,
+      "seatZone": "CINEMA-HALL2-D08"
+    },
+    {
+      "boothId": "BOOTH-PLAZA-N1",
+      "recordSeq": 4,
+      "operation": "CHECKPOINT_SEAL",
+      "stubSerial": "SEAL-PLAZA-BATCH1",
+      "eventTimestampSec": 1765369600,
+      "sealedCount": 4
+    }
+  ],
+  "corruptSpliceScenario": {
+    "injectedAsciiGarbage": "FLASH_PULL_DIRTY_SECTOR_STBF_FAKE_SYNC_NOISE_SEGMENT",
+    "trailingV2Records": [
+      {
+        "boothId": "BOOTH-CINEMA-H3",
+        "recordSeq": 2,
+        "operation": "REDEEM_PERK",
+        "stubSerial": "STUB-WH-8803",
+        "eventTimestampSec": 1765370100,
+        "perkCode": "PERK-POPCORN-1800",
+        "discountCents": 1800
+      },
+      {
+        "boothId": "BOOTH-STREET-E2",
+        "recordSeq": 3,
+        "operation": "ISSUE_STUB",
+        "stubSerial": "STUB-WH-8804",
+        "eventTimestampSec": 1765370240,
+        "seatZone": "STREET-SCREEN-C"
+      }
+    ]
+  },
+  "tamperConflictRecords": [
+    {
+      "boothId": "BOOTH-STREET-E2",
+      "recordSeq": 2,
+      "operation": "REDEEM_PERK",
+      "stubSerial": "STUB-WH-8802",
+      "eventTimestampSec": 1765369320,
+      "perkCode": "PERK-FORGED-8800",
+      "discountCents": 8800
+    },
+    {
+      "boothId": "BOOTH-PLAZA-N1",
+      "recordSeq": 9,
+      "operation": "REDEEM_PERK",
+      "stubSerial": "STUB-WH-9999",
+      "eventTimestampSec": 1765370800,
+      "perkCode": "PERK-GHOST-500",
+      "discountCents": 500
+    }
+  ],
+  "expectedAssertions": {
+    "recoveredFrameCountAfterSplice": 9,
+    "expectedConfirmedDiscountCentsBeforeTamper": 5000,
+    "expectedConfirmedDiscountCentsAfterTamper": 3000,
+    "fuzzSeed": 20261210,
+    "fuzzIterations": 48
+  }
+}
