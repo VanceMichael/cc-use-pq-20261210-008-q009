@@ -6,3 +6,7 @@ export * from './wire/resyncScanner';
 export * from './wire/upgrader';
 export * from './reconcile/evidenceLedger';
 export * from './adversarial/fuzzCampaign';
+export * from './adversarial/crashCutCampaign';
+export * from './recovery/sealCommitment';
+export * from './recovery/crashDiagnosis';
+export * from './recovery/recoveryContinue';

@@ -8,7 +8,9 @@
   "scripts": {
     "build": "node ./node_modules/typescript/bin/tsc -p tsconfig.json",
     "pretest": "node ./node_modules/typescript/bin/tsc -p tsconfig.test.json",
-    "test": "node --test .test-dist/tests/bitstream-adversarial.test.js .test-dist/tests/wire-resync-upgrade.test.js .test-dist/tests/ledger-reconcile.test.js .test-dist/tests/fuzz-regression.test.js",
+    "test": "node --test .test-dist/tests/bitstream-adversarial.test.js .test-dist/tests/wire-resync-upgrade.test.js .test-dist/tests/ledger-reconcile.test.js .test-dist/tests/fuzz-regression.test.js .test-dist/tests/crash-recovery.test.js",
+    "test:crash": "node ./node_modules/typescript/bin/tsc -p tsconfig.test.json && node --test .test-dist/tests/crash-recovery.test.js",
+    "crash-campaign": "npm run build && node dist/cli/main.js crash-campaign --seed 20261210 --min-cuts 120",
     "verify:fixture": "node dist/cli/main.js fixture-verify --fixture fixtures/community-evening-spool.json"
   },
   "devDependencies": {

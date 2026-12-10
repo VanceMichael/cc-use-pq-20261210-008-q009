@@ -33,13 +33,32 @@ export const TLV_TAG_TERMINAL_REV = 0x03;
 export const TLV_TAG_UPGRADED_FROM_V1 = 0x10;
 export const TLV_TAG_SOURCE_OFFSET = 0x11;
 
-export type StubOperation = 'ISSUE_STUB' | 'REDEEM_PERK' | 'AMEND_NOTE' | 'CHECKPOINT_SEAL';
+// 带前驱范围承诺的 CHECKPOINT_SEAL 扩展段（语义 TLV，参与规范逻辑摘要）。
+export const TLV_TAG_SEAL_RANGE_START = 0x20; // uint32 BE：承诺前驱范围在归档中的起始绝对偏移
+export const TLV_TAG_SEAL_RANGE_END = 0x21; // uint32 BE：承诺前驱范围结束绝对偏移（必须等于封口帧自身起点）
+export const TLV_TAG_SEAL_COMMITTED_COUNT = 0x22; // uint32：范围内按序完整落盘的前驱帧数量
+export const TLV_TAG_SEAL_COMMITMENT_DIGEST = 0x23; // bytes(32)：累积帧链 + 范围字段的 SHA-256 承诺
+
+// 恢复衔接见证 RECOVERY_WITNESS 扩展段。
+export const TLV_TAG_WITNESS_SCHEMA = 0x24; // uint32：见证模式版本（当前为 1）
+export const TLV_TAG_WITNESS_DISPOSED_START = 0x25; // uint32：被处置残尾区间起始偏移
+export const TLV_TAG_WITNESS_DISPOSED_END = 0x26; // uint32：被处置残尾区间结束偏移
+export const TLV_TAG_WITNESS_DISPOSED_SHA256 = 0x27; // bytes(32)：被处置残尾区间原始字节摘要
+export const TLV_TAG_WITNESS_PLAN_DIGEST = 0x28; // bytes(32)：恢复计划（保留尾帧 + 重发裁决 + 续写帧）摘要
+
+export const RECOVERY_WITNESS_SCHEMA_V1 = 1;
+export const SEAL_COMMITMENT_DOMAIN = 'SVAR-SEAL-RANGE-COMMITMENT-V1';
+export const SEAL_FRAME_CHAIN_DOMAIN = 'SVAR-SEAL-FRAME-CHAIN-V1';
+export const RECOVERY_WITNESS_DOMAIN = 'SVAR-RECOVERY-WITNESS-V1';
+
+export type StubOperation = 'ISSUE_STUB' | 'REDEEM_PERK' | 'AMEND_NOTE' | 'CHECKPOINT_SEAL' | 'RECOVERY_WITNESS';
 
 export const OPERATION_TO_CODE: Readonly<Record<StubOperation, number>> = {
   ISSUE_STUB: 1,
   REDEEM_PERK: 2,
   AMEND_NOTE: 3,
   CHECKPOINT_SEAL: 4,
+  RECOVERY_WITNESS: 5,
 };
 
 export const CODE_TO_OPERATION: Readonly<Record<number, StubOperation>> = {
@@ -47,6 +66,7 @@ export const CODE_TO_OPERATION: Readonly<Record<number, StubOperation>> = {
   2: 'REDEEM_PERK',
   3: 'AMEND_NOTE',
   4: 'CHECKPOINT_SEAL',
+  5: 'RECOVERY_WITNESS',
 };
 
 export type DecodeErrorCode =
@@ -60,7 +80,10 @@ export type DecodeErrorCode =
   | 'BITSTREAM_VARINT_OVERLONG' | 'BITSTREAM_ZERO_OFFSET' | 'BITSTREAM_BACKREF_OOB'
   | 'BITSTREAM_PADDING_NONZERO' | 'BITSTREAM_LENGTH_MISMATCH'
   | 'PAYLOAD_MALFORMED_FIELD' | 'PAYLOAD_INVALID_UTF8' | 'PAYLOAD_TLV_TRUNCATED'
-  | 'PAYLOAD_TLV_DUPLICATE_TAG' | 'PAYLOAD_TLV_COUNT_EXCEEDED' | 'PAYLOAD_DOMAIN_CONSTRAINT';
+  | 'PAYLOAD_TLV_DUPLICATE_TAG' | 'PAYLOAD_TLV_COUNT_EXCEEDED' | 'PAYLOAD_DOMAIN_CONSTRAINT'
+  | 'SEAL_COMMITMENT_MISSING' | 'SEAL_COMMITMENT_MALFORMED' | 'SEAL_COMMITMENT_RANGE_MISMATCH'
+  | 'SEAL_COMMITMENT_COUNT_MISMATCH' | 'SEAL_COMMITMENT_DIGEST_MISMATCH'
+  | 'RECOVERY_PLAN_CONFLICT' | 'RECOVERY_SPAN_BOUNDS_INVALID';
 
 export class WireCodecError extends Error {
   public readonly code: DecodeErrorCode;

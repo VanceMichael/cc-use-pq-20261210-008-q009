@@ -3,7 +3,7 @@ import { ArchiveScanResult } from '../wire/resyncScanner';
 
 export type EvidenceClassification =
   | 'PRIMARY_ACCEPTED' | 'EXACT_WIRE_DUP' | 'CROSS_VERSION_EQUIV_DUP'
-  | 'CONFLICTING_PAYLOAD_DUP' | 'UNISSUED_STUB_ANOMALY';
+  | 'CONFLICTING_PAYLOAD_DUP' | 'UNISSUED_STUB_ANOMALY' | 'RECOVERY_WITNESS_ACCEPTED';
 
 export type StubLifecycleStatus = 'ISSUED' | 'REDEEMED' | 'FROZEN_CONFLICT' | 'UNISSUED_ANOMALY';
 
@@ -58,12 +58,14 @@ export interface ReconciliationSummary {
   readonly confirmedDiscountCents: number;
   readonly frozenConflictCents: number;
   readonly checkpointSealCount: number;
+  readonly recoveryWitnessFrames: number;
 }
 
 export interface LedgerSnapshot {
   readonly summary: ReconciliationSummary;
   readonly stubs: readonly StubLedgerEntry[];
   readonly checkpoints: readonly CheckpointSealEntry[];
+  readonly recoveryWitnesses: readonly FrameEvidenceEntry[];
 }
 
 interface MutableStubState {
@@ -86,6 +88,7 @@ interface SequenceHistoryState {
   readonly recordSeq: number;
   readonly firstStubSerial: string;
   readonly isCheckpoint: boolean;
+  isRecoveryWitness: boolean;
   readonly logicalDigest: string;
   readonly seenRawHashes: Set<string>;
   hasConflict: boolean;
@@ -105,6 +108,7 @@ export class EvidenceLedger {
   private readonly sequenceTable = new Map<string, SequenceHistoryState>();
   private readonly stubTable = new Map<string, MutableStubState>();
   private readonly checkpointTable = new Map<string, MutableCheckpointState>();
+  private readonly recoveryWitnessEvidence: FrameEvidenceEntry[] = [];
 
   private totalIngestedFrames = 0;
   private primaryAcceptedFrames = 0;
@@ -112,6 +116,7 @@ export class EvidenceLedger {
   private crossVersionEquivDuplicates = 0;
   private conflictingPayloadDuplicates = 0;
   private unissuedStubAnomalies = 0;
+  private recoveryWitnessFrames = 0;
 
   private getOrCreateStub(stubSerial: string): MutableStubState {
     let entry = this.stubTable.get(stubSerial);
@@ -159,7 +164,8 @@ export class EvidenceLedger {
           this.crossVersionEquivDuplicates += 1;
         }
         const evidence = this.buildEvidence(envelope, sourceLabel, classification);
-        if (existingSeq.isCheckpoint) this.checkpointTable.get(seqKey)?.evidenceChain.push(evidence);
+        if (existingSeq.isRecoveryWitness) this.recoveryWitnessEvidence.push(evidence);
+        else if (existingSeq.isCheckpoint) this.checkpointTable.get(seqKey)?.evidenceChain.push(evidence);
         else this.getOrCreateStub(record.stubSerial).evidenceChain.push(evidence);
         return classification;
       }
@@ -186,11 +192,21 @@ export class EvidenceLedger {
     }
 
     const isCheckpoint = record.operation === 'CHECKPOINT_SEAL';
+    const isRecoveryWitness = record.operation === 'RECOVERY_WITNESS';
     const seqState: SequenceHistoryState = {
       boothId: record.boothId, recordSeq: record.recordSeq, firstStubSerial: record.stubSerial,
-      isCheckpoint, logicalDigest: envelope.logicalDigest, seenRawHashes: new Set([envelope.rawSha256]), hasConflict: false,
+      isCheckpoint, isRecoveryWitness, logicalDigest: envelope.logicalDigest,
+      seenRawHashes: new Set([envelope.rawSha256]), hasConflict: false,
     };
     this.sequenceTable.set(seqKey, seqState);
+
+    if (isRecoveryWitness) {
+      this.recoveryWitnessFrames += 1;
+      this.recoveryWitnessEvidence.push(
+        this.buildEvidence(envelope, sourceLabel, 'RECOVERY_WITNESS_ACCEPTED'),
+      );
+      return 'RECOVERY_WITNESS_ACCEPTED';
+    }
 
     if (isCheckpoint) {
       this.primaryAcceptedFrames += 1;
@@ -309,9 +325,11 @@ export class EvidenceLedger {
         conflictingPayloadDuplicates: this.conflictingPayloadDuplicates, unissuedStubAnomalies: this.unissuedStubAnomalies,
         activeIssuedStubs, confirmedRedeemedStubs, frozenConflictStubs,
         confirmedDiscountCents, frozenConflictCents, checkpointSealCount: checkpoints.length,
+        recoveryWitnessFrames: this.recoveryWitnessFrames,
       },
       stubs,
       checkpoints,
+      recoveryWitnesses: [...this.recoveryWitnessEvidence],
     };
   }
 }
